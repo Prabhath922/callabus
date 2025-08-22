@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syllabus Date Extractor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+    }
+    
+    .container {
+      width: 90%;
+      max-width: 1000px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+    
+    header {
+      background: #4e54c8;
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    
+    .description {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .main-content {
+      display: flex;
+      flex-wrap: wrap;
+      min-height: 500px;
+    }
+    
+    .upload-section {
+      flex: 1;
+      min-width: 300px;
+      padding: 40px;
+      background: #f9f9f9;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .results-section {
+      flex: 1;
+      min-width: 300px;
+      padding: 30px;
+      background: white;
+      overflow-y: auto;
+      max-height: 500px;
+    }
+    
+    .upload-box {
+      width: 100%;
+      max-width: 350px;
+      height: 250px;
+      border: 3px dashed #4e54c8;
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    .upload-box:hover {
+      background: #f0f0f0;
+      border-color: #6a11cb;
+    }
+    
+    .upload-box i {
+      font-size: 4rem;
+      color: #4e54c8;
+      margin-bottom: 15px;
+    }
+    
+    .upload-text {
+      font-size: 1.2rem;
+      text-align: center;
+      color: #555;
+    }
+    
+    #pdfFile {
+      display: none;
+    }
+    
+    .btn {
+      background: #4e54c8;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 15px;
+      display: inline-block;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(78, 84, 200, 0.3);
+    }
+    
+    .btn:hover {
+      background: #6a11cb;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .download-btn {
+      background: #28a745;
+      box-shadow: 0 4px 10px rgba(40, 167, 69, 0.3);
+    }
+    
+    .download-btn:hover {
+      background: #218838;
+    }
+    
+    .result-item {
+      background: #f8f9fa;
+      border-left: 4px solid #4e54c8;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      transition: transform 0.2s;
+    }
+    
+    .result-item:hover {
+      transform: translateX(5px);
+    }
+    
+    .result-title {
+      font-weight: bold;
+      color: #4e54c8;
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+    }
+    
+    .result-content {
+      color: #555;
+      line-height: 1.5;
+    }
+    
+    .section-title {
+      color: #4e54c8;
+      margin: 0 0 25px 0;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #eee;
+      font-size: 1.8rem;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+    
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4e54c8;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .file-name {
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: #666;
+      text-align: center;
+    }
+    
+    .event-date {
+      font-weight: 600;
+      color: #4e54c8;
+    }
+    
+    .event-context {
+      color: #777;
+      font-style: italic;
+      margin-top: 5px;
+      font-size: 0.9rem;
+    }
+    
+    .no-events {
+      text-align: center;
+      color: #777;
+      padding: 20px;
+    }
+    
+    .upload-prompt {
+      text-align: center;
+      color: #999;
+      font-style: italic;
+    }
+    
+    @media (max-width: 768px) {
+      .main-content {
+        flex-direction: column;
+      }
+      
+      .upload-section, .results-section {
+        width: 100%;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Syllabus Date Extractor</h1>
+      <p class="description">Upload your syllabus PDF to automatically extract important dates and events</p>
+    </header>
+    
+    <div class="main-content">
+      <div class="upload-section">
+        <div class="upload-box" id="uploadBox">
+          <i class="fas fa-file-pdf"></i>
+          <p class="upload-text">Click to upload a PDF file<br>or drag and drop here</p>
+          <input type="file" id="pdfFile" accept=".pdf">
+        </div>
+        <p class="file-name" id="fileName">No file selected</p>
+        <button class="btn" id="uploadBtn">Process Syllabus</button>
+        
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Processing your PDF...</p>
+        </div>
+      </div>
+      
+      <div class="results-section">
+        <h2 class="section-title">Extracted Events</h2>
+        <ul id="results">
+          <li class="upload-prompt">Upload a PDF to see extracted events</li>
+        </ul>
+        
+        <button class="btn download-btn" id="downloadBtn" style="display:none; margin-top: 30px; width: 100%;">
+          <i class="fas fa-download"></i> Download Calendar (.ics)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const uploadBox = document.getElementById('uploadBox');
+      const fileInput = document.getElementById('pdfFile');
+      const fileName = document.getElementById('fileName');
+      const uploadBtn = document.getElementById('uploadBtn');
+      const loading = document.getElementById('loading');
+      const resultsList = document.getElementById('results');
+      const downloadBtn = document.getElementById('downloadBtn');
+      
+      let selectedFile = null;
+      
+      // Click on upload box
+      uploadBox.addEventListener('click', function() {
+        fileInput.click();
+      });
+      
+      // Drag and drop functionality
+      uploadBox.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadBox.style.background = '#f0f0f0';
+        uploadBox.style.borderColor = '#6a11cb';
+      });
+      
+      uploadBox.addEventListener('dragleave', function() {
+        uploadBox.style.background = '';
+        uploadBox.style.borderColor = '#4e54c8';
+      });
+      
+      uploadBox.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadBox.style.background = '';
+        uploadBox.style.borderColor = '#4e54c8';
+        
+        if (e.dataTransfer.files.length) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+      
+      // File input change
+      fileInput.addEventListener('change', function() {
+        if (fileInput.files.length) {
+          handleFile(fileInput.files[0]);
+        }
+      });
+      
+      // Process button click
+      uploadBtn.addEventListener('click', function() {
+        if (selectedFile) {
+          processPdf(selectedFile);
+        }
+      });
+      
+      // Download button click
+      downloadBtn.addEventListener('click', function() {
+        window.location.href = "http://127.0.0.1:5000/download";
+      });
+      
+      function handleFile(file) {
+        if (file.type === 'application/pdf') {
+          selectedFile = file;
+          fileName.textContent = file.name;
+          uploadBtn.disabled = false;
+        } else {
+          alert('Please upload a PDF file.');
+          selectedFile = null;
+          fileName.textContent = 'No file selected';
+          uploadBtn.disabled = true;
+        }
+      }
+      
+      function processPdf(file) {
+        loading.style.display = 'block';
+        resultsList.innerHTML = '';
+        uploadBtn.disabled = true;
+        
+        const formData = new FormData();
+        formData.append("file", file);
+
+        fetch("http://127.0.0.1:5000/upload", {
+          method: "POST",
+          body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+          loading.style.display = 'none';
+          uploadBtn.disabled = false;
+          
+          if (data.events && data.events.length) {
+            data.events.forEach(e => {
+              const li = document.createElement('li');
+              li.className = 'result-item';
+              li.innerHTML = `
+                <div class="result-title">${e.event}</div>
+                <div class="result-content">
+                  <div class="event-date">${e.date} ${e.time || ""}</div>
+                  <div class="event-context">${e.context}</div>
+                </div>
+              `;
+              resultsList.appendChild(li);
+            });
+            downloadBtn.style.display = "block";
+          } else {
+            resultsList.innerHTML = '<li class="no-events">No events found in the syllabus.</li>';
+            downloadBtn.style.display = "none";
+          }
+        })
+        .catch(err => {
+          loading.style.display = 'none';
+          uploadBtn.disabled = false;
+          alert("Error: " + err);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
